@@ -31,11 +31,11 @@ jobs:
         run: |
           blender -b --python scripts/inspect_community_rig.py -- --source vendor --output output
       - name: Build original zombie character asset
-        env:
-          ASSET_OUT: output/zombie-character
         run: |
-          mkdir -p "$ASSET_OUT"
-          blender -b --python blender/build_zombie_character.py
+          for variant in office maintenance medical; do
+            mkdir -p "output/zombies/$variant"
+            ASSET_OUT="output/zombies/$variant" ZOMBIE_VARIANT="$variant" blender -b --python blender/build_zombie_character.py
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: first-zombie-character-and-rig-audit
