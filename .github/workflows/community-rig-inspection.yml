@@ -18,13 +18,13 @@ jobs:
           sudo apt-get install -y libegl1 libgl1 libxrender1 libxi6 libxkbcommon0 libsm6 libxext6 libxfixes3 libxxf86vm1
       - name: Install Blender 5.1.2
         run: |
-          wget -q https://download.blender.org/release/Blender5.1/blender-5.1.2-linux-x64.tar.xz -O /tmp/blender.tar.xz
+          curl -fL --retry 6 --retry-all-errors --retry-delay 3 https://download.blender.org/release/Blender5.1/blender-5.1.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xf /tmp/blender.tar.xz -C /tmp
           echo "/tmp/blender-5.1.2-linux-x64" >> "$GITHUB_PATH"
       - name: Fetch upstream Community Rig source
         run: |
           mkdir -p vendor output
-          wget -q https://raw.githubusercontent.com/Paddlefruit/ProjectZomboid_CommunityRig/main/PZ_HumanRigV4.blend.zip -O /tmp/community-rig.zip
+          curl -fL --retry 6 --retry-all-errors --retry-delay 3 https://raw.githubusercontent.com/Paddlefruit/ProjectZomboid_CommunityRig/main/PZ_HumanRigV4.blend.zip -o /tmp/community-rig.zip
           unzip -o /tmp/community-rig.zip -d vendor
           find vendor -maxdepth 3 -type f -print
       - name: Inspect rig and render review images
