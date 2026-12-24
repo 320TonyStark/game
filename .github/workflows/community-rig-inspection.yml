@@ -30,8 +30,14 @@ jobs:
       - name: Inspect rig and render review images
         run: |
           blender -b --python scripts/inspect_community_rig.py -- --source vendor --output output
+      - name: Build original zombie character asset
+        env:
+          ASSET_OUT: output/zombie-character
+        run: |
+          mkdir -p "$ASSET_OUT"
+          blender -b --python blender/build_zombie_character.py
       - uses: actions/upload-artifact@v4
         with:
-          name: community-rig-inspection
+          name: first-zombie-character-and-rig-audit
           path: output/
           if-no-files-found: error
