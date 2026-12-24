@@ -19,9 +19,16 @@ def mat(name,color,rough=0.85,metal=0):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
     p=m.node_tree.nodes.get('Principled BSDF'); p.inputs['Base Color'].default_value=(*color,1); p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal
     return m
+variant = os.environ.get("ZOMBIE_VARIANT", "office").lower()
 skin=mat('Sallow mottled skin',(0.25,.30,.22)); skin2=mat('Bruised skin',(.19,.22,.19))
-shirt=mat('Mud-stained flannel',(.19,.12,.085)); shirt2=mat('Faded seams',(.34,.24,.16))
-pants=mat('Worn charcoal denim',(.075,.09,.085)); boots=mat('Cracked leather',(.055,.035,.023))
+palettes = {
+    "office": ((.19,.12,.085),(.34,.24,.16),(.075,.09,.085),(.055,.035,.023)),
+    "maintenance": ((.12,.16,.13),(.29,.24,.13),(.10,.075,.045),(.045,.035,.025)),
+    "medical": ((.16,.20,.19),(.38,.39,.32),(.11,.12,.13),(.055,.035,.023)),
+}
+shirt_color, seam_color, pants_color, boot_color = palettes.get(variant, palettes["office"])
+shirt=mat('Worn uniform fabric',shirt_color); shirt2=mat('Faded seams',seam_color)
+pants=mat('Worn trousers',pants_color); boots=mat('Cracked leather',boot_color)
 hair=mat('Greasy dark hair',(.035,.028,.022)); eye=mat('Clouded eyes',(.48,.42,.28),.3)
 teeth=mat('Old teeth',(.58,.53,.4)); wound=mat('Dried wound',(.20,.035,.025))
 def uv(name,loc,scale,material,seg=24,rings=16):
@@ -89,6 +96,20 @@ for side in [-1,1]:
     cyl_between('Jeans shin',(x*1.05,0,.55),(x*1.12,-.015,.16),.105,pants,.085)
     uv('Boot upper',(x*1.12,-.035,.13),(.13,.20,.13),boots)
     uv('Boot sole',(x*1.12,-.07,.045),(.14,.23,.045),mat('Rubber sole',(.018,.018,.016)))
+# Distinct occupational details for each survivor archetype
+if variant == "office":
+    # Loose, stained tie
+    cyl_between('Loose necktie',(0,-.205,1.88),(0,-.255,1.40),.045,mat('Tie charcoal',(.035,.045,.055)),.012,12)
+elif variant == "maintenance":
+    # Workman's cap and tool pouch
+    uv('Work cap crown',(0,.0,2.44),(.22,.19,.065),mat('Faded work cap',(.16,.18,.12)))
+    uv('Work cap brim',(0,-.16,2.405),(.19,.10,.025),mat('Cap brim',(.10,.12,.08)))
+    uv('Tool pouch',(.23,-.22,1.18),(.12,.055,.10),mat('Tool pouch leather',(.10,.055,.025)))
+elif variant == "medical":
+    # Torn medical overshirt panels and ID badge
+    uv('Medical overshirt left',(-.19,-.20,1.48),(.14,.045,.31),mat('Faded medical coat',(.32,.35,.31)))
+    uv('Medical overshirt right',(.19,-.20,1.48),(.14,.045,.31),mat('Faded medical coat',(.32,.35,.31)))
+    uv('Medical ID badge',(.20,-.26,1.72),(.045,.018,.06),mat('Badge plastic',(.55,.58,.52)),12,8)
 # Damage, stains, abrasions
 for loc,sc in [((-.12,-.226,1.46),(.065,.012,.035)),((.13,-.218,1.31),(.05,.012,.025)),((-.19,-.19,2.16),(.025,.012,.045)),((.57,-.09,1.10),(.025,.012,.07))]:
     uv('Old abrasion',loc,sc,wound,16,10)
@@ -136,13 +157,13 @@ def area(name,loc,power,size,color):
 area('Warm key',(-3,-4,5),850,4,(1,.72,.48)); area('Cool fill',(3,-2,3),500,3,(.48,.65,1)); area('Rim',(1,3,4),1100,2,(1,.35,.18))
 camd=bpy.data.cameras.new('Portrait camera'); cam=bpy.data.objects.new('Portrait camera',camd); scene.collection.objects.link(cam)
 cam.location=(3.2,-5.6,2.7); aim(cam,(0,0,1.22)); camd.lens=58; scene.camera=cam
-scene.render.filepath=os.path.join(OUT,'zombie_character_review.png')
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,'zombie_character.blend'))
+scene.render.filepath=os.path.join(OUT,variant+'_zombie_review.png')
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,variant+'_zombie.blend'))
 bpy.ops.render.render(write_still=True)
 # GLB export: character objects and armature only
 bpy.ops.object.select_all(action='DESELECT')
 for o in scene.objects:
     if o==rig or (o.type=='MESH' and o!=floor):o.select_set(True)
 bpy.context.view_layer.objects.active=rig
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,'zombie_character.glb'),export_format='GLB',use_selection=True,export_animations=True)
-print('ZOMBIE_ASSET_BUILD_OK')
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,variant+'_zombie.glb'),export_format='GLB',use_selection=True,export_animations=True)
+print('ZOMBIE_ASSET_BUILD_OK:', variant)
