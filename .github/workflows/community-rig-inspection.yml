@@ -1,6 +1,8 @@
 name: Community Rig Inspection
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -20,7 +22,7 @@ jobs:
           mkdir -p vendor output
           wget -q https://raw.githubusercontent.com/Paddlefruit/ProjectZomboid_CommunityRig/main/PZ_HumanRigV4.blend.zip -O /tmp/community-rig.zip
           unzip -o /tmp/community-rig.zip -d vendor
-          find vendor -type f -maxdepth 3 -print
+          find vendor -maxdepth 3 -type f -print
       - name: Inspect rig and render review images
         run: |
           blender -b --python scripts/inspect_community_rig.py -- --source vendor --output output
