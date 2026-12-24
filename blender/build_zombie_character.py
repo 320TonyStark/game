@@ -2,13 +2,13 @@ import bpy, math, os
 from mathutils import Vector
 from math import radians
 
-OUT = os.path.abspath(os.environ.get("ASSET_OUT", "output"))
+OUT = os.path.abspath(os.environ.get("ASSET_OUT", "output/zombie-character"))
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.armatures):
     pass
 scene=bpy.context.scene
-scene.render.engine='BLENDER_EEVEE_NEXT'
+scene.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items.keys() else 'BLENDER_EEVEE'
 scene.render.resolution_x=1500; scene.render.resolution_y=1500; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
 scene.render.film_transparent=False
